@@ -1,0 +1,49 @@
+code,fish,action,ms,extra_ms
+Old,20,Plain frame,1.23,0
+Old,20,Drag a plain node,5.29,4.06
+Old,20,Drag a nest,5.58,4.35
+Old,20,Change a fish parm,1.34,0.11
+Old,20,Change a nest parm,2.35,1.12
+Old,20,Call Home,1.23,0.00
+Old,20,Create a node,1.31,0.08
+Old,20,Undo a move,5.29,4.06
+Old,200,Plain frame,7.25,0
+Old,200,Drag a plain node,13.24,5.99
+Old,200,Drag a nest,14.60,7.35
+Old,200,Change a fish parm,7.58,0.33
+Old,200,Change a nest parm,8.67,1.42
+Old,200,Call Home,7.51,0.26
+Old,200,Create a node,7.89,0.64
+Old,200,Undo a move,12.83,5.58
+Old,1000,Plain frame,31.60,0
+Old,1000,Drag a plain node,40.34,8.74
+Old,1000,Drag a nest,52.41,20.81
+Old,1000,Change a fish parm,32.37,0.77
+Old,1000,Change a nest parm,33.17,1.57
+Old,1000,Call Home,33.52,1.92
+Old,1000,Create a node,33.28,1.68
+Old,1000,Undo a move,41.12,9.52
+New,20,Plain frame,0.51,0
+New,20,Drag a plain node,3.80,3.29
+New,20,Drag a nest,3.64,3.13
+New,20,Change a fish parm,0.63,0.12
+New,20,Change a nest parm,1.65,1.14
+New,20,Call Home,0.51,0.00
+New,20,Create a node,0.86,0.34
+New,20,Undo a move,3.67,3.16
+New,200,Plain frame,1.61,0
+New,200,Drag a plain node,5.07,3.46
+New,200,Drag a nest,4.80,3.19
+New,200,Change a fish parm,1.61,-0.01
+New,200,Change a nest parm,2.67,1.06
+New,200,Call Home,1.60,-0.01
+New,200,Create a node,2.13,0.52
+New,200,Undo a move,5.26,3.65
+New,1000,Plain frame,7.89,0
+New,1000,Drag a plain node,9.86,1.96
+New,1000,Drag a nest,9.84,1.94
+New,1000,Change a fish parm,4.58,-3.32
+New,1000,Change a nest parm,5.70,-2.19
+New,1000,Call Home,7.42,-0.47
+New,1000,Create a node,9.05,1.16
+New,1000,Undo a move,10.17,2.28
