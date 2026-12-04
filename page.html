@@ -184,9 +184,13 @@
 
   <section id="speed">
     <h2><span class="en">Frame time, version by version</span><span class="zh">每个版本的帧时间</span></h2>
-    <p class="muted"><span class="en">The frame right after each action, median of 5 (the plain frame: median of 20). 2000 nodes, half of them wired, one nest per 20 fish, every fish in view. Shorter is faster. At 20 fish every version steps every fish, so that is the like-for-like comparison; at 200 and 1000 the two oldest versions step only 30 fish per frame (hatched).</span><span class="zh">每个操作之后那一帧的耗时，取 5 次中位数（平常一帧取 20 帧中位数）。2000 个节点，一半连线，每 20 条鱼一个窝，所有鱼都在视野里。越短越快。20 条鱼时每个版本都把每条鱼走一遍，这是同样工作量的比较；200 和 1000 条鱼时最老的两个版本每帧只走 30 条（斜线柱）。</span></p>
+    <p class="muted"><span class="en">The frame right after each action, median of 5 (the plain frame: median of 20). 2000 nodes, half of them wired, one nest per 20 fish, every fish in view. Shorter is faster. At 20 fish every version steps every fish, so that is the like-for-like comparison; at 200 and 1000 the two oldest versions step only 30 fish per frame (hatched). Switch to "30-fish cap lifted" to see them with the cap raised to no limit, every fish stepping; the tiles, the pair chart and the table follow the switch. From the rewrite on, 1000 fish step inside a 10 ms budget, about 870–910 of them per frame.</span><span class="zh">每个操作之后那一帧的耗时，取 5 次中位数（平常一帧取 20 帧中位数）。2000 个节点，一半连线，每 20 条鱼一个窝，所有鱼都在视野里。越短越快。20 条鱼时每个版本都把每条鱼走一遍，这是同样工作量的比较；200 和 1000 条鱼时最老的两个版本每帧只走 30 条（斜线柱）。切到"去掉 30 条上限"，看它们把上限改成不限、每条鱼都走时的数字；数字卡、对比图和数据表都跟着这个开关。重写起 1000 条鱼在每帧 10 ms 的预算里走，每帧约走 870–910 条。</span></p>
     <div class="controls">
       <div class="seg" role="group" aria-label="Action" id="speed-action"></div>
+      <div class="seg" role="group" aria-label="30-fish cap" id="speed-cap">
+        <button type="button" data-v="" aria-pressed="true"><span class="en">Oldest two as shipped (30 fish per frame)</span><span class="zh">最老两版原样（每帧 30 条）</span></button>
+        <button type="button" data-v="1" aria-pressed="false"><span class="en">30-fish cap lifted</span><span class="zh">去掉 30 条上限</span></button>
+      </div>
       <div class="seg" role="group" aria-label="Fish" id="speed-fish">
         <button type="button" data-v="20" aria-pressed="true">20 <span class="en">fish</span><span class="zh">条鱼</span></button>
         <button type="button" data-v="200" aria-pressed="false">200 <span class="en">fish</span><span class="zh">条鱼</span></button>
@@ -238,6 +242,7 @@
       <li>Each version is a commit checked out with <code>git worktree</code>; all seven ran one after another in hython 21.0.512, twice (oldest to newest, then newest to oldest), with the open Houdini's tank stopped. Numbers are the two rounds averaged.</li>
       <li>Same scene and actions for every version (<code>bench_final.py</code>; for the three versions before the rewrite, a port of it that drives their own per-frame tick). There is no Network Editor in hython, so the editor's view is fixed to the whole network.</li>
       <li>The original code and refactor 1 step at most 30 fish per frame (their <code>MAX_ACTIVE</code>), so at 200 and 1000 fish their frames do less work; those bars are hatched. From refactor 2 on every due fish steps; from the rewrite on inside a 10 ms budget.</li>
+      <li>"30-fish cap lifted": the same benches with the oldest two versions' <code>MAX_ACTIVE</code> set to no limit by the bench script (their code untouched), run back to back with refactor 2 and the overhaul as anchors.</li>
       <li>The big one-off frames come from <code>bench_scenes.py</code>, <code>bench_hitch.py</code> and <code>bench_parts.py</code>, which only exist for the rewritten code.</li>
       <li>Eating a node costs about 10 ms in the frame it happens, almost all of it Houdini's own <code>moveNodesTo</code>; it is not in these charts.</li>
     </ul>
@@ -245,6 +250,7 @@
       <li>每个版本是一个用 <code>git worktree</code> 签出的提交；七个版本在 hython 21.0.512 里一个接一个跑，跑两轮（从旧到新，再从新到旧），开着的 Houdini 里的鱼缸先停掉。数字是两轮平均。</li>
       <li>每个版本用同样的场景和操作（<code>bench_final.py</code>；重写前的三个版本用它的移植版，驱动它们自己的每帧 tick）。hython 里没有网络编辑器，所以编辑器视野固定为整个网络。</li>
       <li>原始代码和第一次重构每帧最多只走 30 条鱼（它们的 <code>MAX_ACTIVE</code>），所以 200 和 1000 条鱼时它们的一帧干的活更少，这些柱子画成斜线。第二次重构起每条到期的鱼都走；重写起在每帧 10 ms 的预算里走。</li>
+      <li>"去掉 30 条上限"：同样的 bench，测试脚本把最老两版的 <code>MAX_ACTIVE</code> 改成不限（不改它们的代码），和重构 2、大修一起背靠背跑作参照。</li>
       <li>大的一次性卡顿来自 <code>bench_scenes.py</code>、<code>bench_hitch.py</code>、<code>bench_parts.py</code>，这几份只有重写后的代码能跑。</li>
       <li>吃一个节点那一帧约多 10 ms，几乎全是 Houdini 自己的 <code>moveNodesTo</code>，不在这些图里。</li>
     </ul>
@@ -275,15 +281,18 @@
   const HITCH_ORDERS = [2, 5, 6, 7, 9, 12, 13];
   let lang = 'en';
   try { if (localStorage.getItem('fb-lang') === 'zh') lang = 'zh'; } catch (e) { /* storage blocked */ }
-  const state = { sel: ids[ids.length - 1], cmp: 'prev', action: 'Plain frame', fish: '20', codeM: 'code_lines', hitch: 2 };
+  const state = { sel: ids[ids.length - 1], cmp: 'prev', action: 'Plain frame', fish: '20', nocap: false, codeM: 'code_lines', hitch: 2 };
   const f1 = d3.format('.1f'), f2 = d3.format('.2f'), fInt = d3.format(','), fPct = d3.format('.0%');
   const L = (en, zh) => (lang === 'zh' ? zh : en);
   const ver = (id) => V.find((v) => v.id === id);
   const short = (id) => L(ver(id).short_en, ver(id).short_zh);
   const full = (id) => L(ver(id).name_en, ver(id).name_zh);
   const act = (a) => L(a, (ACTIONS.find((x) => x[0] === a) || [a, a])[1]);
-  const sp = (id, fish, a) => { const r = speed.find((q) => q.id === id && q.fish === fish && q.action === a); return r ? r.ms : NaN; };
-  const capped = (id, fish) => ver(id).cap30 === '1' && +fish > 30;
+  const sp = (id, fish, a) => {
+    const key = state.nocap && ver(id).cap30 === '1' ? id + 'nocap' : id;
+    const r = speed.find((q) => q.id === key && q.fish === fish && q.action === a); return r ? r.ms : NaN;
+  };
+  const capped = (id, fish) => !state.nocap && ver(id).cap30 === '1' && +fish > 30;
   function cmpId() {
     const i = ids.indexOf(state.sel);
     if (state.cmp === 'first') return i === 0 ? null : ids[0];
@@ -467,6 +476,7 @@
       const c = cmpId();
       if (c && id === state.sel) { const ch = change(sp(c, fish, a), v, 'low'); lines.push(L('vs ', '对比 ') + short(c) + ': ' + ch.text); }
       if (capped(id, fish)) lines.push(L('steps at most 30 fish per frame', '每帧最多只走 30 条鱼'));
+      if (state.nocap && ver(id).cap30 === '1') lines.push(L('30-fish cap lifted (MAX_ACTIVE set to no limit)', '去掉了 30 条上限（MAX_ACTIVE 改成不限）'));
       lines.push(ver(id).commit);
       return { id, v, hatch: capped(id, fish), lines };
     }), { aria: `${a} with ${fish} fish, every version`, tick: (d) => d + ' ms', val: f2 });
@@ -554,6 +564,7 @@
   }
   seg('cmp-mode', 'cmp', drawAll);
   seg('speed-fish', 'fish', () => { drawSpeed(); drawPair(); });
+  seg('speed-cap', 'nocap', drawAll);
   seg('code-measure', 'codeM', drawCode);
 
   function setLang(l) {

@@ -23,6 +23,30 @@ v0,1000,Change a nest parm,5.16,2
 v0,1000,Call Home,4.83,2
 v0,1000,Create a node,89.54,2
 v0,1000,Undo a move,4.64,2
+v0nocap,20,Plain frame,0.83,2
+v0nocap,20,Drag a plain node,0.83,2
+v0nocap,20,Drag a nest,0.84,2
+v0nocap,20,Change a fish parm,0.9,2
+v0nocap,20,Change a nest parm,1.37,2
+v0nocap,20,Call Home,0.86,2
+v0nocap,20,Create a node,9.59,2
+v0nocap,20,Undo a move,0.85,2
+v0nocap,200,Plain frame,6.89,2
+v0nocap,200,Drag a plain node,6.89,2
+v0nocap,200,Drag a nest,6.93,2
+v0nocap,200,Change a fish parm,7.02,2
+v0nocap,200,Change a nest parm,7.45,2
+v0nocap,200,Call Home,7.01,2
+v0nocap,200,Create a node,27.84,2
+v0nocap,200,Undo a move,7.22,2
+v0nocap,1000,Plain frame,37.28,2
+v0nocap,1000,Drag a plain node,38.21,2
+v0nocap,1000,Drag a nest,36.39,2
+v0nocap,1000,Change a fish parm,35.89,2
+v0nocap,1000,Change a nest parm,37.44,2
+v0nocap,1000,Call Home,35.97,2
+v0nocap,1000,Create a node,121.94,2
+v0nocap,1000,Undo a move,38.8,2
 v1,20,Plain frame,0.93,2
 v1,20,Drag a plain node,0.95,2
 v1,20,Drag a nest,0.95,2
@@ -47,6 +71,30 @@ v1,1000,Change a nest parm,6.98,2
 v1,1000,Call Home,5.27,2
 v1,1000,Create a node,81.97,2
 v1,1000,Undo a move,5.42,2
+v1nocap,20,Plain frame,0.94,2
+v1nocap,20,Drag a plain node,0.93,2
+v1nocap,20,Drag a nest,0.96,2
+v1nocap,20,Change a fish parm,0.99,2
+v1nocap,20,Change a nest parm,1.48,2
+v1nocap,20,Call Home,0.95,2
+v1nocap,20,Create a node,9.74,2
+v1nocap,20,Undo a move,0.94,2
+v1nocap,200,Plain frame,7.65,2
+v1nocap,200,Drag a plain node,7.67,2
+v1nocap,200,Drag a nest,7.69,2
+v1nocap,200,Change a fish parm,7.79,2
+v1nocap,200,Change a nest parm,8.3,2
+v1nocap,200,Call Home,7.77,2
+v1nocap,200,Create a node,28.24,2
+v1nocap,200,Undo a move,8.03,2
+v1nocap,1000,Plain frame,41.7,2
+v1nocap,1000,Drag a plain node,42.11,2
+v1nocap,1000,Drag a nest,42.67,2
+v1nocap,1000,Change a fish parm,39.77,2
+v1nocap,1000,Change a nest parm,44.3,2
+v1nocap,1000,Call Home,41.05,2
+v1nocap,1000,Create a node,135.12,2
+v1nocap,1000,Undo a move,46.69,2
 v2,20,Plain frame,1.14,2
 v2,20,Drag a plain node,5.25,2
 v2,20,Drag a nest,5.46,2
