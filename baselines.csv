@@ -1,0 +1,21 @@
+run,order,metric_en,metric_zh,better,b1,b2,b3,b4
+2026-12-01,1,"Fish stepped per frame (1000 fish, 10 ms budget)","每帧走的鱼（1000 条，预算 10 ms）",high,852,816,876,
+2026-12-01,2,Plain frame (1000 fish; capped by the budget),平常一帧（1000 条；被预算封顶）,low,11.35,11.40,11.40,
+2026-12-01,3,First frame,第一帧,low,219,268,99,
+2026-12-01,4,First frame after a reload,reload 之后第一帧,low,204,293,93,
+2026-12-01,5,Change every nest's parm (50 nests),50 个窝一起改参数,low,70,83,39,
+2026-12-01,6,Change one nest's parm,改一个窝的参数,low,13.5,12.8,12.2,
+2026-12-01,7,Move 3000 nodes at once,一次挪 3000 个节点,low,53.5,50.0,45.5,
+2026-12-01,8,Undo a move,撤销一次挪动,low,20.0,21.5,19.0,
+2026-12-01,9,Drag a network box,拖一个框,low,24.5,25.0,24.0,
+2026-12-04,1,"Plain frame, every fish steps",平常一帧，每条鱼都走,low,,,12.08,8.76
+2026-12-04,2,"… with 20 network boxes",… 有 20 个框,low,,,26.88,11.94
+2026-12-04,3,… with every nest flocking,… 每个窝都成群,low,,,13.33,10.65
+2026-12-04,4,… with every fish hungry,… 每条鱼都饿,low,,,12.52,11.16
+2026-12-04,5,"Frame with 1000 fish, 10 ms budget",1000 条鱼、预算 10 ms 的一帧,low,,,11.55,9.00
+2026-12-04,6,First frame,第一帧,low,,,119,172
+2026-12-04,7,First frame after a reload,reload 之后第一帧,low,,,100,163
+2026-12-04,8,Change every nest's parm (50 nests),50 个窝一起改参数,low,,,44.0,18.2
+2026-12-04,9,Change one nest's parm,改一个窝的参数,low,,,12.5,10.6
+2026-12-04,10,Move 3000 nodes at once,一次挪 3000 个节点,low,,,43.8,29.4
+2026-12-04,11,Drag a network box,拖一个框,low,,,23.0,21.9

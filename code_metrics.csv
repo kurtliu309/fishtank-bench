@@ -10,3 +10,6 @@ order,era,stage,commit,files,code_lines,total_lines,functions,complexity_sum,com
 9,Rewrite,5: death / errors / follow,8d2fe3d,24,2962,4333,313,1163,18,18,0,
 10,Rewrite,Reviews and fixes,318eab5,24,3072,4509,329,1221,14,21,0,
 11,Rewrite,Final (after perf sweep),6e6b102,24,3151,4624,331,1255,14,24,0,
+12,Rewrite,Baseline 2: deep review,c2629d2,29,3042,4574,326,1188,14,23,0,
+13,Rewrite,Baseline 3: two perf loops,fd3ce66,29,3108,4695,336,1216,15,22,0,
+14,Rewrite,"Baseline 4: sharks, flocking, overhaul",c204229,30,3586,5477,373,1417,19,26,0,
