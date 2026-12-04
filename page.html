@@ -219,7 +219,7 @@
 
   <section id="baselines">
     <h2><span class="en">After the rewrite: baselines</span><span class="zh">重写之后：历代基线</span></h2>
-    <p class="muted"><span class="en">Every baseline is a git tag. Each table is one back-to-back run in hython: the tagged versions checked out side by side, two alternating rounds averaged, the open Houdini's tank stopped. The two runs use different scenes, so compare within a table, not across. Milliseconds unless noted; the last column is the newest baseline against the one before it.</span><span class="zh">每条基线都是一个 git 标签。每张表是一次 hython 里的背靠背测量：几个标签版本并排签出，交替跑两轮取平均，开着的 Houdini 里的鱼缸先停掉。两次测量的场景不同，只在同一张表里比，不跨表比。没注明的单位是毫秒；最后一列是最新的基线对它前一条。</span></p>
+    <p class="muted"><span class="en">Every baseline is a git tag. Each table is one back-to-back run in hython: the tagged versions checked out side by side, two alternating rounds averaged, the open Houdini's tank stopped. Runs use different scenes, so compare within a table, not across. The first table has all four baselines on the same scenes; its last column is baseline 4 against baseline 1, the others' is the newest against the one before it. Milliseconds unless noted.</span><span class="zh">每条基线都是一个 git 标签。每张表是一次 hython 里的背靠背测量：几个标签版本并排签出，交替跑两轮取平均，开着的 Houdini 里的鱼缸先停掉。各次测量的场景不同，只在同一张表里比，不跨表比。第一张表是四代在同样的场景里一起跑，最后一列是 4 比 1；其他表最后一列是最新的基线对它前一条。没注明的单位是毫秒。</span></p>
     <div id="baseline-tables"></div>
     <p class="muted" style="margin-top:14px"><span class="en">Baseline 4 adds sharks, flocking, a stomach-based hunger and a code overhaul. Ordinary frames got 10–55% cheaper; the first frame got slower because the new features add settings each fish reads once. Undo is not in the second table: a single undo takes about 17 ms in both versions, and the bench's median of 5 was thrown by the session's first undo and by garbage-collection pauses.</span><span class="zh">基线 4 加了鲨鱼、鱼群、按胃算的饱饿，还做了一轮代码大修。平常一帧便宜了 10–55%；第一帧变慢，因为新功能多了参数，每条鱼第一次都要读。第二张表没有撤销：单次撤销两版都约 17 ms，bench 取 5 次中位数时被每轮第一次撤销和垃圾回收的停顿带偏了。</span></p>
   </section>
@@ -488,12 +488,14 @@
       const rs = baselines.filter((r) => r.run === run).sort((a, b) => +a.order - +b.order);
       const cols = ['b1', 'b2', 'b3', 'b4'].filter((c) => rs.some((r) => r[c] !== ''));
       const h = document.createElement('div'); h.className = 'muted bl-run';
-      h.textContent = (lang === 'zh' ? run + ' 测量：基线 ' : 'Run of ' + run + ': baselines ') + cols.map((c) => c.slice(1)).join(lang === 'zh' ? ' / ' : ', ');
+      const runName = lang === 'zh' ? run.replace(', all four', ' 晚，四代一起') : run;
+      const ca = cols.length === 4 ? cols[0] : cols[cols.length - 2], cb = cols[cols.length - 1];
+      h.textContent = (lang === 'zh' ? runName + ' 测量：基线 ' : 'Run of ' + runName + ': baselines ') + cols.map((c) => c.slice(1)).join(lang === 'zh' ? ' / ' : ', ');
       box.appendChild(h);
       const wrap = document.createElement('div'); wrap.className = 'tablewrap';
       const tbl = document.createElement('table'); tbl.className = 'bl';
       const hr = document.createElement('tr');
-      const heads = [lang === 'zh' ? '指标' : 'Measure'].concat(cols.map((c) => (lang === 'zh' ? '基线 ' : 'Baseline ') + c.slice(1)), [lang === 'zh' ? '变化' : 'Change']);
+      const heads = [lang === 'zh' ? '指标' : 'Measure'].concat(cols.map((c) => (lang === 'zh' ? '基线 ' : 'Baseline ') + c.slice(1)), [(lang === 'zh' ? '变化（' + cb.slice(1) + ' 比 ' + ca.slice(1) + '）' : 'Change (' + cb.slice(1) + ' vs ' + ca.slice(1) + ')')]);
       for (const s of heads) { const th = document.createElement('th'); th.textContent = s; hr.appendChild(th); }
       const thead = document.createElement('thead'); thead.appendChild(hr); tbl.appendChild(thead);
       const tb = document.createElement('tbody');
@@ -501,7 +503,7 @@
         const tr = document.createElement('tr'); tr.className = 'rewrite';
         const td0 = document.createElement('td'); td0.textContent = lang === 'zh' ? r.metric_zh : r.metric_en; tr.appendChild(td0);
         for (const c of cols) { const td = document.createElement('td'); td.textContent = r[c]; tr.appendChild(td); }
-        const a = +r[cols[cols.length - 2]], b = +r[cols[cols.length - 1]], ch = b / a - 1;
+        const a = +r[ca], b = +r[cb], ch = b / a - 1;
         const td = document.createElement('td');
         td.textContent = (ch > 0 ? '+' : '') + d3.format('.0%')(ch);
         const better = r.better === 'high' ? ch > 0.02 : ch < -0.02, worse = r.better === 'high' ? ch < -0.02 : ch > 0.02;
