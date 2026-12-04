@@ -1,4 +1,4 @@
-"""Embed the four CSVs into page.html -> index.html (the GitHub Pages page).
+"""Embed the CSVs into page.html -> index.html (the GitHub Pages page).
 
     py build.py
 """
@@ -14,10 +14,8 @@ def rows(name):
         return list(csv.DictReader(f))
 
 
-data = {"code": rows("code_metrics.csv"), "live": rows("live_old_vs_new.csv"),
-        "stages": rows("stage_frames.csv"), "baselines": rows("baselines.csv")}
+data = {k: rows(k + ".csv") for k in ("versions", "speed", "code", "hitches")}
 page = (HERE / "page.html").read_text(encoding="utf-8")
-text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/")
 (HERE / "index.html").write_text(page.replace("/*DATA*/", text), encoding="utf-8", newline="\n")
-print("index.html:", len(data["code"]), "code rows,", len(data["live"]), "live rows,",
-      len(data["stages"]), "stage rows,", len(data["baselines"]), "baseline rows")
+print("index.html:", ", ".join("%d %s" % (len(v), k) for k, v in data.items()))

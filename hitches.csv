@@ -1,0 +1,14 @@
+order,metric_en,metric_zh,better,v3,v4,v5,v6
+1,"Plain frame, every fish steps",平常一帧，每条鱼都走,low,12.97,14.52,12.71,8.95
+2,… with 20 network boxes,… 有 20 个框,low,27.37,27.38,28.24,12.64
+3,"Frame with 1000 fish, 10 ms budget",1000 条鱼、预算 10 ms 的一帧,low,11.76,11.73,11.65,9.48
+4,Fish stepped per frame (10 ms budget),每帧走的鱼（预算 10 ms）,high,795,836,904,888
+5,First frame,第一帧,low,196,287,107,142
+6,First frame after a reload,reload 之后第一帧,low,193,273,93,160
+7,Change every nest's parm (50 nests),50 个窝一起改参数,low,67.1,67.5,38.3,19.4
+8,Change one nest's parm,改一个窝的参数,low,13.2,12.7,12.1,10.0
+9,Move 3000 nodes at once,一次挪 3000 个节点,low,45.0,44.7,44.1,23.0
+10,Move 3000 selected nodes,挪 3000 个选中的节点,low,45.5,46.4,44.3,28.2
+11,Drag a network box,拖一个框,low,23.0,22.8,22.1,19.0
+12,Drag a selected network box,拖一个选中的框,low,22.9,27.1,26.7,11.9
+13,Undo a move (one baseline-4 round hit a GC pause: 25.3),撤销一次挪动（4 代有一轮撞上垃圾回收：25.3）,low,19.3,19.6,18.9,22.2

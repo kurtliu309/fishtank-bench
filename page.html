@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fishtank Benchmarks</title>
-<meta name="description" content="Three refactors of Fishtank, a Houdini node-fish toy, measured: code size, complexity and frame time, old code against the rewrite in the same Houdini.">
+<meta name="description" content="Fishtank, a Houdini node-fish toy, across four refactors: frame time and code for every version, measured back to back.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap">
@@ -21,7 +21,7 @@
     --old: #9aa4ae;
     --new: #0a7bb0;
     --food: #c25f0a;
-    --g1: #c3d6e3; --g2: #8db6d2; --g3: #4b92c0; --g4: #0a5f8c;
+    --rest: #c9d1d8; --cmp: #5b6672;
     --good: #1d7a46;
     --bad: #b3261e;
     --font-body: "Instrument Sans", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -33,14 +33,14 @@
     :root:not([data-theme="light"]) {
       --bg: #12171c; --panel: #1a2128; --fg: #e6ebef; --muted: #98a3ad; --line: #2c3640;
       --grid: #222b33; --dot: #26313a; --old: #5f6973; --new: #2b9bd0; --food: #c97822; --good: #4cc07e; --bad: #f2786d;
-      --g1: #3a4955; --g2: #3f6a8a; --g3: #3a8fc4; --g4: #7cc8f0;
+      --rest: #36414b; --cmp: #a7b2bc;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #12171c; --panel: #1a2128; --fg: #e6ebef; --muted: #98a3ad; --line: #2c3640;
     --grid: #222b33; --dot: #26313a; --old: #5f6973; --new: #2b9bd0; --food: #c97822; --good: #4cc07e; --bad: #f2786d;
-      --g1: #3a4955; --g2: #3f6a8a; --g3: #3a8fc4; --g4: #7cc8f0;
+      --rest: #36414b; --cmp: #a7b2bc;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -65,7 +65,7 @@
   .lang button { font: 500 13px var(--font-body); padding: 6px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
   button:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
   .node {
     position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
     padding: 16px 18px 18px; min-width: 0;
@@ -120,6 +120,33 @@
   @media (prefers-reduced-motion: no-preference) {
     .chart rect.bar, .chart path.ln { transition: opacity 0.2s; }
   }
+  /* version timeline */
+  .timeline { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; position: relative; padding-top: 4px; }
+  .timeline::before { content: ""; position: absolute; left: 7%; right: 7%; top: 31px; height: 2px; background: var(--line); }
+  .ver { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px 6px;
+         background: none; border: 0; cursor: pointer; color: var(--muted); font: 500 13px var(--font-body); text-align: center; }
+  .ver .badge { font: 500 10.5px var(--font-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); height: 14px; }
+  .ver .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--panel); border: 2px solid var(--rest); position: relative; z-index: 1; transition: transform 0.15s; }
+  .ver .vname { color: var(--fg); line-height: 1.25; }
+  .ver .vsub { font: 11px var(--font-data); color: var(--muted); }
+  .ver.refactor .dot { border-color: var(--cmp); }
+  .ver.is-cmp .dot { background: var(--cmp); border-color: var(--cmp); }
+  .ver.is-sel .dot { background: var(--new); border-color: var(--new); transform: scale(1.25); }
+  .ver.is-sel .vname { font-weight: 600; }
+  .ver:hover .dot { border-color: var(--new); }
+  .selnote { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .selnote strong { font-size: 17px; }
+  .chart .na { fill: var(--muted); font-style: italic; }
+  .chart .vlabel { fill: var(--fg); font-size: 12px; }
+  .chart .vlabel.sel { font-weight: 600; }
+  td.sel, th.sel { background: color-mix(in srgb, var(--new) 12%, transparent); }
+  th.sel { color: var(--fg) !important; }
+  td.cmp, th.cmp { background: color-mix(in srgb, var(--cmp) 10%, transparent); }
+  .hatch-key { background: repeating-linear-gradient(135deg, var(--rest) 0 3px, transparent 3px 6px) !important; border: 1px solid var(--rest); }
+  @media (max-width: 640px) {
+    .ver .vsub { display: none; }
+    .ver { font-size: 11.5px; }
+  }
 </style>
 </head>
 <body>
@@ -133,61 +160,53 @@
       </div>
     </div>
     <h1>Fishtank Benchmarks</h1>
-    <p class="lede en">The rewrite keeps every old behaviour and adds more, in <b id="lede-ratio">—</b> of the old code. With 1000 fish on screen a plain frame takes <b id="lede-new">—</b> ms instead of <b id="lede-old">—</b> ms.</p>
-    <p class="lede zh">重写保留了旧代码的全部行为，还多了不少功能，代码只有旧的 <b id="lede-ratio-zh">—</b>。屏幕上 1000 条鱼时，平常一帧从 <b id="lede-old-zh">—</b> ms 降到 <b id="lede-new-zh">—</b> ms。</p>
+    <p class="lede" id="lede">—</p>
     <p class="muted" style="margin-top:12px">
-      <span class="en">Fishtank turns Houdini nodes into pet fish that swim in the Network Editor, eat isolated nodes and can spit them back. It has been refactored three times; the third time it was rewritten from a Houdini Digital Asset up. Times are milliseconds of Fishtank's own Python per frame; Houdini calls it about every 52 ms.</span>
-      <span class="zh">Fishtank 把 Houdini 的节点变成会在网络编辑器里游的宠物鱼，会吃孤立的节点，也能吐出来。它一共重构了三次，第三次是从 Houdini 数字资产（HDA）开始整个重写。时间是 Fishtank 自己的 Python 每帧花的毫秒数；Houdini 大约每 52 ms 调它一次。</span>
+      <span class="en">Fishtank turns Houdini nodes into pet fish that swim in the Network Editor, eat isolated nodes and can spit them back. It has been refactored four times. Every version below was checked out side by side and measured back to back in the same Houdini (hython 21.0.512). Pick a version to highlight it everywhere and compare it.</span>
+      <span class="zh">Fishtank 把 Houdini 的节点变成会在网络编辑器里游的宠物鱼，会吃孤立的节点，也能吐出来。它一共重构了四次。下面每个版本都并排签出，在同一个 Houdini（hython 21.0.512）里背靠背量过。点一个版本，所有图里都会高亮它并拿来对比。</span>
     </p>
   </header>
 
-  <div class="tiles" id="tiles">
-    <div class="node">
-      <div class="tile-label"><span class="en">Lines of code</span><span class="zh">代码行</span></div>
-      <div class="tile-big" id="t-code">—</div>
-      <div class="tile-was"><span class="en">was</span><span class="zh">原来</span> <span id="t-code-old">—</span> · <span class="good" id="t-code-pct">—</span></div>
-    </div>
-    <div class="node">
-      <div class="tile-label"><span class="en">Total complexity</span><span class="zh">复杂度总和</span></div>
-      <div class="tile-big" id="t-cc">—</div>
-      <div class="tile-was"><span class="en">was</span><span class="zh">原来</span> <span id="t-cc-old">—</span> · <span class="en">worst function</span><span class="zh">最复杂的函数</span> <span id="t-ccmax-old">—</span> → <span id="t-ccmax">—</span></div>
-    </div>
-    <div class="node">
-      <div class="tile-label"><span class="en">Plain frame, 1000 fish</span><span class="zh">平常一帧，1000 条鱼</span></div>
-      <div class="tile-big"><span id="t-speed">—</span><span class="en"> faster</span><span class="zh"> 倍速</span></div>
-      <div class="tile-was"><span id="t-f-old">—</span> → <span id="t-f-new">—</span> ms</div>
-    </div>
-    <div class="node">
-      <div class="tile-label"><span class="en">Dragging a nest, 1000 fish</span><span class="zh">拖窝那一帧，1000 条鱼</span></div>
-      <div class="tile-big"><span id="t-nest">—</span> ms</div>
-      <div class="tile-was"><span class="en">was</span><span class="zh">原来</span> <span id="t-nest-old">—</span> ms</div>
-    </div>
-  </div>
-
-  <section id="live">
-    <h2><span class="en">Old code against the rewrite, in the same Houdini</span><span class="zh">同一个 Houdini 里，旧代码对重写</span></h2>
-    <p class="muted"><span class="en">The frame right after each action, median of 5. Both versions ran minutes apart in one live Houdini 21 session on the same scene: 2000 nodes, half of them wired, one nest per 20 fish, the editor showing the network.</span><span class="zh">每个操作之后那一帧的耗时，取 5 次的中位数。两个版本在同一个开着的 Houdini 21 里、同一个场景上前后几分钟跑完：2000 个节点，一半连线，每 20 条鱼一个窝，编辑器显示这个网络。</span></p>
+  <section id="versions" aria-label="Versions">
+    <div class="timeline" id="timeline" role="group"></div>
     <div class="controls">
-      <div class="seg" role="group" aria-label="Fish" id="live-fish">
-        <button type="button" data-v="20" aria-pressed="false">20 <span class="en">fish</span><span class="zh">条鱼</span></button>
+      <span class="muted" style="align-self:center"><span class="en">Compare with</span><span class="zh">对比</span></span>
+      <div class="seg" role="group" aria-label="Compare with" id="cmp-mode">
+        <button type="button" data-v="prev" aria-pressed="true"><span class="en">Previous version</span><span class="zh">上一个版本</span></button>
+        <button type="button" data-v="first" aria-pressed="false"><span class="en">Original code</span><span class="zh">原始代码</span></button>
+        <button type="button" data-v="last" aria-pressed="false"><span class="en">Latest</span><span class="zh">最新版本</span></button>
+      </div>
+    </div>
+    <div class="selnote"><strong id="sel-name">—</strong><span class="muted" id="sel-step">—</span></div>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section id="speed">
+    <h2><span class="en">Frame time, version by version</span><span class="zh">每个版本的帧时间</span></h2>
+    <p class="muted"><span class="en">The frame right after each action, median of 5 (the plain frame: median of 20). 2000 nodes, half of them wired, one nest per 20 fish, every fish in view. Shorter is faster. At 20 fish every version steps every fish, so that is the like-for-like comparison; at 200 and 1000 the two oldest versions step only 30 fish per frame (hatched).</span><span class="zh">每个操作之后那一帧的耗时，取 5 次中位数（平常一帧取 20 帧中位数）。2000 个节点，一半连线，每 20 条鱼一个窝，所有鱼都在视野里。越短越快。20 条鱼时每个版本都把每条鱼走一遍，这是同样工作量的比较；200 和 1000 条鱼时最老的两个版本每帧只走 30 条（斜线柱）。</span></p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Action" id="speed-action"></div>
+      <div class="seg" role="group" aria-label="Fish" id="speed-fish">
+        <button type="button" data-v="20" aria-pressed="true">20 <span class="en">fish</span><span class="zh">条鱼</span></button>
         <button type="button" data-v="200" aria-pressed="false">200 <span class="en">fish</span><span class="zh">条鱼</span></button>
-        <button type="button" data-v="1000" aria-pressed="true">1000 <span class="en">fish</span><span class="zh">条鱼</span></button>
-      </div>
-      <div class="seg" role="group" aria-label="Measure" id="live-measure">
-        <button type="button" data-v="ms" aria-pressed="true"><span class="en">Whole frame</span><span class="zh">整帧</span></button>
-        <button type="button" data-v="extra_ms" aria-pressed="false"><span class="en">Extra over a plain frame</span><span class="zh">比平常一帧多花的</span></button>
+        <button type="button" data-v="1000" aria-pressed="false">1000 <span class="en">fish</span><span class="zh">条鱼</span></button>
       </div>
     </div>
-    <div class="legend">
-      <span><i style="background:var(--old)"></i><span class="en">Old code (before the rewrite)</span><span class="zh">旧代码（重写前）</span></span>
-      <span><i style="background:var(--new)"></i><span class="en">Rewrite</span><span class="zh">重写</span></span>
-    </div>
-    <div class="chart" id="live-chart"></div>
+    <div class="legend" id="legend-speed"></div>
+    <div class="chart" id="speed-chart"></div>
+  </section>
+
+  <section id="pair">
+    <h2 id="pair-title">—</h2>
+    <p class="muted"><span class="en">Every action at the fish count picked above, the highlighted version against the one it is compared with.</span><span class="zh">上面选的鱼数下，每个操作的帧时间：高亮的版本对它的对比版本。</span></p>
+    <div class="legend" id="legend-pair"></div>
+    <div class="chart" id="pair-chart"></div>
   </section>
 
   <section id="code">
-    <h2><span class="en">Code across three refactors</span><span class="zh">三次重构的代码</span></h2>
-    <p class="muted"><span class="en">Counted the same way at every point: blank lines, comments and docstrings left out. Complexity is cyclomatic: each if, for, while, and, or and except adds one.</span><span class="zh">每个时间点用同一个脚本统计：不算空行、注释和文档字符串。复杂度是圈复杂度：每个 if、for、while、and、or、except 加 1。</span></p>
+    <h2><span class="en">Code, version by version</span><span class="zh">每个版本的代码</span></h2>
+    <p class="muted"><span class="en">Counted the same way for every version: blank lines, comments and docstrings left out. Complexity is cyclomatic: each if, for, while, and, or and except adds one.</span><span class="zh">每个版本用同一个脚本统计：不算空行、注释和文档字符串。复杂度是圈复杂度：每个 if、for、while、and、or、except 加 1。</span></p>
     <div class="controls">
       <div class="seg" role="group" aria-label="Measure" id="code-measure">
         <button type="button" data-v="code_lines" aria-pressed="true"><span class="en">Lines of code</span><span class="zh">代码行</span></button>
@@ -196,90 +215,42 @@
         <button type="button" data-v="complexity_max" aria-pressed="false"><span class="en">Worst function</span><span class="zh">最复杂的函数</span></button>
       </div>
     </div>
-    <div class="legend">
-      <span><i style="background:var(--old)"></i><span class="en">Before the rewrite</span><span class="zh">重写前</span></span>
-      <span><i style="background:var(--new)"></i><span class="en">Rewrite, stage by stage</span><span class="zh">重写，逐段</span></span>
-    </div>
     <div class="chart" id="code-chart"></div>
   </section>
 
-  <section id="stages">
-    <h2><span class="en">The rewrite, stage by stage: a plain frame</span><span class="zh">重写的每一段：平常一帧</span></h2>
-    <p class="muted"><span class="en">Each stage's commit checked out side by side and run back to back in hython (no screen redraws), two rounds averaged; every fish in view. With food, 100 of the 2000 nodes are isolated. Fish step inside a 10 ms budget, so at 1000 fish the frame levels off and fewer fish step each frame.</span><span class="zh">每一段的提交并排签出，在 hython 里背靠背跑（没有屏幕重绘），两轮取平均；所有鱼都在视野里。"有食物"是 2000 个节点里有 100 个孤立。鱼在每帧 10 ms 的预算里走步，所以 1000 条鱼时一帧会封顶，每帧走的鱼变少。</span></p>
+  <section id="hitches">
+    <h2><span class="en">Big one-off frames, from the rewrite on</span><span class="zh">大的一次性卡顿（重写之后）</span></h2>
+    <p class="muted"><span class="en">A heavier bench that only runs on the rewritten code: 1000 fish in 50 nests on 2000–3000 nodes, the four rewritten versions back to back, two rounds in alternating order.</span><span class="zh">一份更重的 bench，只能在重写后的代码上跑：50 个窝、1000 条鱼、2000–3000 个节点，重写后的四个版本背靠背，交替顺序跑两轮。</span></p>
     <div class="controls">
-      <div class="seg" role="group" aria-label="Fish" id="stage-fish">
-        <button type="button" data-v="20" aria-pressed="false">20 <span class="en">fish</span><span class="zh">条鱼</span></button>
-        <button type="button" data-v="200" aria-pressed="true">200 <span class="en">fish</span><span class="zh">条鱼</span></button>
-        <button type="button" data-v="1000" aria-pressed="false">1000 <span class="en">fish</span><span class="zh">条鱼</span></button>
-      </div>
+      <div class="seg" role="group" aria-label="Measure" id="hitch-measure"></div>
     </div>
-    <div class="legend">
-      <span><i style="background:var(--new)"></i><span class="en">No food</span><span class="zh">没食物</span></span>
-      <span><i style="background:var(--food)"></i><span class="en">100 food nodes</span><span class="zh">100 个食物节点</span></span>
-    </div>
-    <div class="chart" id="stage-chart"></div>
-  </section>
-
-  <section id="baselines">
-    <h2><span class="en">After the rewrite: four baselines side by side</span><span class="zh">重写之后：四代基线并排</span></h2>
-    <p class="muted"><span class="en">Every baseline is a git tag. All four were checked out side by side and run back to back in hython on the same scenes (2026-12-04), two rounds in alternating order (1 2 3 4, then 4 3 2 1) averaged, the open Houdini's tank stopped. 1000 fish in 50 nests on 2000–3000 plain nodes. Milliseconds; shorter is faster.</span><span class="zh">每一代基线都是一个 git 标签。四代并排签出，在 hython 里同样的场景上背靠背跑（2026-12-04），交替顺序跑两轮（1 2 3 4，再 4 3 2 1）取平均，开着的 Houdini 里的鱼缸先停掉。50 个窝、1000 条鱼、2000–3000 个普通节点。单位毫秒，越短越快。</span></p>
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Group" id="bl-group">
-        <button type="button" data-v="frame" aria-pressed="true"><span class="en">Frames and small actions</span><span class="zh">平常一帧和小操作</span></button>
-        <button type="button" data-v="big" aria-pressed="false"><span class="en">Big one-off frames</span><span class="zh">大的一次性卡顿</span></button>
-      </div>
-    </div>
-    <div class="legend">
-      <span><i style="background:var(--g1)"></i><span class="en">Baseline 1: rewrite done</span><span class="zh">基线 1：重写完成</span></span>
-      <span><i style="background:var(--g2)"></i><span class="en">Baseline 2: deep review</span><span class="zh">基线 2：深度 review</span></span>
-      <span><i style="background:var(--g3)"></i><span class="en">Baseline 3: two perf loops</span><span class="zh">基线 3：两轮性能循环</span></span>
-      <span><i style="background:var(--g4)"></i><span class="en">Baseline 4: sharks, flocking, overhaul</span><span class="zh">基线 4：鲨鱼、鱼群、大修</span></span>
-    </div>
-    <div class="chart" id="bl-chart"></div>
-    <div id="baseline-tables"></div>
-    <p class="muted" style="margin-top:14px"><span class="en">Baselines 1 to 3 kept the same features: 2 fixed bugs, 3 made the first frame and nest edits cheap. Baseline 4 adds sharks, flocking and a stomach-based hunger, and an overhaul that made every ordinary frame cheaper (plain −31%, with boxes −54% against baseline 1). Its first frame is slower than baseline 3's because each fish reads the new features' settings once. The baseline-4 undo average is pulled up by one round that hit a garbage-collection pause (25.3 ms); a single undo is about 17–19 ms in every version.</span><span class="zh">基线 1 到 3 功能一样：2 是修 bug，3 让第一帧和改窝参数变便宜。基线 4 加了鲨鱼、鱼群、按胃算的饱饿，并做了一轮大修，每一帧都便宜了（对基线 1：平常 −31%，有框 −54%）。它的第一帧比基线 3 慢，是因为每条鱼第一次要多读新功能的参数。基线 4 的撤销平均值被一轮垃圾回收停顿拉高（25.3 ms），单次撤销各版都在 17–19 ms。</span></p>
+    <div class="chart" id="hitch-chart"></div>
   </section>
 
   <section id="table">
-    <h2><span class="en">Every measured point</span><span class="zh">每个时间点</span></h2>
-    <div class="tablewrap">
-      <table>
-        <thead><tr>
-          <th><span class="en">Stage</span><span class="zh">阶段</span></th>
-          <th><span class="en">Commit</span><span class="zh">提交</span></th>
-          <th><span class="en">Files</span><span class="zh">文件</span></th>
-          <th><span class="en">Code lines</span><span class="zh">代码行</span></th>
-          <th><span class="en">Functions</span><span class="zh">函数</span></th>
-          <th><span class="en">Complexity</span><span class="zh">复杂度</span></th>
-          <th><span class="en">Worst</span><span class="zh">最大</span></th>
-          <th><span class="en">Funcs ≥ 10</span><span class="zh">≥10 的函数</span></th>
-        </tr></thead>
-        <tbody id="code-table"></tbody>
-      </table>
-    </div>
+    <h2><span class="en">Every number</span><span class="zh">全部数字</span></h2>
+    <div class="tablewrap"><table id="all-table"></table></div>
   </section>
 
   <details>
     <summary><span class="en">How these were measured</span><span class="zh">怎么测的</span></summary>
     <ul class="en">
-      <li>Old against new: the old <code>bench_keyops.py</code> and the new <code>bench_final.py</code> do the same eight actions in the same order on the same scene, one right after the other in one live Houdini 21.0.512 session (2026-11-30). At 200 and 1000 fish the network is zoomed far out, so both versions step fish at their reduced zoomed-out rate.</li>
-      <li>At 1000 fish the rewrite steps fish inside a 10 ms budget, longest-waiting first, so a single frame can step fewer fish. That is why a few actions read lower than the plain frame there.</li>
-      <li>Stage chart: <code>bench_seg1.py</code> (no food) and <code>bench_seg3.py</code> (100 isolated nodes) for each stage commit, checked out with <code>git worktree</code>. The food scene exists from stage 3, when fish learned to eat.</li>
-      <li>Before the rewrite only one frame time per point is on record, from an older bench (20 fish on 2000 nodes): <span id="old-ticks">—</span> ms.</li>
-      <li>Baselines: the same <code>bench_scenes.py</code> (2000 nodes, 1000 fish in 50 nests, every due fish stepped with no budget, median of 20 frames after 300 warm-up frames; plain and boxes scenes, since flocking and hunger do not exist before baseline 4) and <code>bench_hitch.py</code> (3000 nodes, 5 boxes) for all four; <code>bench_parts.py</code> (10 ms budget) is each version's own copy.</li>
+      <li>Each version is a commit checked out with <code>git worktree</code>; all seven ran one after another in hython 21.0.512, twice (oldest to newest, then newest to oldest), with the open Houdini's tank stopped. Numbers are the two rounds averaged.</li>
+      <li>Same scene and actions for every version (<code>bench_final.py</code>; for the three versions before the rewrite, a port of it that drives their own per-frame tick). There is no Network Editor in hython, so the editor's view is fixed to the whole network.</li>
+      <li>The original code and refactor 1 step at most 30 fish per frame (their <code>MAX_ACTIVE</code>), so at 200 and 1000 fish their frames do less work; those bars are hatched. From refactor 2 on every due fish steps; from the rewrite on inside a 10 ms budget.</li>
+      <li>The big one-off frames come from <code>bench_scenes.py</code>, <code>bench_hitch.py</code> and <code>bench_parts.py</code>, which only exist for the rewritten code.</li>
       <li>Eating a node costs about 10 ms in the frame it happens, almost all of it Houdini's own <code>moveNodesTo</code>; it is not in these charts.</li>
     </ul>
     <ul class="zh">
-      <li>旧对新：旧的 <code>bench_keyops.py</code> 和新的 <code>bench_final.py</code> 在同一个场景上按同样的顺序做同样的 8 个操作，在同一个开着的 Houdini 21.0.512 里一前一后跑（2026-11-30）。200 和 1000 条鱼时网络缩得很小，两个版本都按"缩小时降频"走步。</li>
-      <li>1000 条鱼时，重写在每帧 10 ms 的预算里按"等得最久的先走"让鱼走步，单独一帧可能走得少，所以那里有几个操作反而比平常一帧低。</li>
-      <li>逐段那张图：每一段的提交用 <code>git worktree</code> 签出，跑 <code>bench_seg1.py</code>（没食物）和 <code>bench_seg3.py</code>（100 个孤立节点）。有食物的场景从第 3 段开始才有，那时鱼才学会吃。</li>
-      <li>重写之前每个时间点只记过一个帧时间，来自更早的 bench（2000 个节点、20 条鱼）：<span id="old-ticks-zh">—</span> ms。</li>
-      <li>基线：四代用同一份 <code>bench_scenes.py</code>（2000 个节点、50 个窝 1000 条鱼，不设预算、到期的鱼都走，热身 300 帧后取 20 帧中位数；只跑平常和有框两个场景，鱼群和饱饿在基线 4 之前没有）和同一份 <code>bench_hitch.py</code>（3000 个节点、5 个框）；<code>bench_parts.py</code>（10 ms 预算）各用自己那份。</li>
+      <li>每个版本是一个用 <code>git worktree</code> 签出的提交；七个版本在 hython 21.0.512 里一个接一个跑，跑两轮（从旧到新，再从新到旧），开着的 Houdini 里的鱼缸先停掉。数字是两轮平均。</li>
+      <li>每个版本用同样的场景和操作（<code>bench_final.py</code>；重写前的三个版本用它的移植版，驱动它们自己的每帧 tick）。hython 里没有网络编辑器，所以编辑器视野固定为整个网络。</li>
+      <li>原始代码和第一次重构每帧最多只走 30 条鱼（它们的 <code>MAX_ACTIVE</code>），所以 200 和 1000 条鱼时它们的一帧干的活更少，这些柱子画成斜线。第二次重构起每条到期的鱼都走；重写起在每帧 10 ms 的预算里走。</li>
+      <li>大的一次性卡顿来自 <code>bench_scenes.py</code>、<code>bench_hitch.py</code>、<code>bench_parts.py</code>，这几份只有重写后的代码能跑。</li>
       <li>吃一个节点那一帧约多 10 ms，几乎全是 Houdini 自己的 <code>moveNodesTo</code>，不在这些图里。</li>
     </ul>
   </details>
 
-  <footer><span class="en">Data:</span><span class="zh">数据：</span> <a href="code_metrics.csv">code_metrics.csv</a> · <a href="live_old_vs_new.csv">live_old_vs_new.csv</a> · <a href="stage_frames.csv">stage_frames.csv</a> · <a href="baselines.csv">baselines.csv</a></footer>
+  <footer><span class="en">Data:</span><span class="zh">数据：</span> <a href="versions.csv">versions.csv</a> · <a href="speed.csv">speed.csv</a> · <a href="code.csv">code.csv</a> · <a href="hitches.csv">hitches.csv</a></footer>
 </div>
 
 <script id="data" type="application/json">/*DATA*/</script>
@@ -287,57 +258,43 @@
 <script>
 (function () {
   const DATA = JSON.parse(document.getElementById('data').textContent);
-  const code = DATA.code.map((r) => Object.assign({}, r, {
-    order: +r.order, files: +r.files, code_lines: +r.code_lines, functions: +r.functions,
-    complexity_sum: +r.complexity_sum, complexity_max: +r.complexity_max, funcs_cc_ge10: +r.funcs_cc_ge10,
-  })).sort((a, b) => a.order - b.order);
-  const live = DATA.live.map((r) => Object.assign({}, r, { ms: +r.ms, extra_ms: +r.extra_ms }));
-  const stages = DATA.stages.map((r) => Object.assign({}, r, { order: +r.order, frame_ms: +r.frame_ms }));
-  const OLD = 'f75763c', NEW = code[code.length - 1].commit;
-  const STAGE_ZH = {
-    'Before refactor 1': '第一次重构前', 'After refactor 2': '第二次重构后', 'Baseline (old code cleaned)': '重写前基线（旧代码清理后）',
-    '1a+1b: fish swim': '1a+1b：鱼会游', '2a: refresh from events': '2a：按事件刷新', '2b: nests / beds / leash': '2b：窝 / 床 / 牵绳',
-    '3: eat and spit': '3：吃和吐', '4: glass boxes / drag': '4：玻璃框 / 拿起放下', '5: death / errors / follow': '5：死鱼 / 出错 / 跟随',
-    'Reviews and fixes': 'review 和修复', 'Final (after perf sweep)': '最终（性能清查后）',
-    'Baseline 2: deep review': '基线 2：深度 review', 'Baseline 3: two perf loops': '基线 3：两轮性能循环',
-    'Baseline 4: sharks, flocking, overhaul': '基线 4：鲨鱼、鱼群、大修',
+  const V = DATA.versions;
+  const ids = V.map((v) => v.id);
+  const speed = DATA.speed.map((r) => Object.assign({}, r, { ms: +r.ms }));
+  const code = Object.fromEntries(DATA.code.map((r) => [r.id, r]));
+  const hitches = DATA.hitches.filter((r) => r.better === 'low');
+  const ACTIONS = [
+    ['Plain frame', '平常一帧'], ['Drag a plain node', '拖一个普通节点'], ['Drag a nest', '拖窝'],
+    ['Change a fish parm', '改一条鱼的参数'], ['Change a nest parm', '改窝的参数'], ['Call Home', '召回（Call Home）'],
+    ['Create a node', '新建一个节点'], ['Undo a move', '撤销一次移动'],
+  ];
+  const CODE_M = {
+    code_lines: ['Lines of code', '代码行'], functions: ['Functions', '函数'],
+    complexity_sum: ['Total complexity', '复杂度总和'], complexity_max: ['Worst function', '最复杂的函数'],
   };
-  const ACT_ZH = {
-    'Plain frame': '平常一帧', 'Drag a plain node': '拖一个普通节点', 'Drag a nest': '拖窝', 'Change a fish parm': '改一条鱼的参数',
-    'Change a nest parm': '改窝的参数', 'Call Home': '召回（Call Home）', 'Create a node': '新建一个节点', 'Undo a move': '撤销一次移动',
-  };
-  const T = {
-    en: { ms: 'ms', faster: '× faster', old: 'Old', rewrite: 'Rewrite', fish: 'fish', lines: 'code lines', inFiles: 'files',
-          funcs: 'functions', cc: 'complexity', worst: 'worst', noFood: 'No food', food: '100 food nodes', none: 'not measured' },
-    zh: { ms: 'ms', faster: '倍', old: '旧代码', rewrite: '重写', fish: '条鱼', lines: '行代码', inFiles: '个文件',
-          funcs: '个函数', cc: '复杂度', worst: '最大', noFood: '没食物', food: '100 个食物节点', none: '没测' },
-  };
+  const HITCH_ORDERS = [2, 5, 6, 7, 9, 12, 13];
   let lang = 'en';
-  try { if (localStorage.getItem('fb-lang') === 'zh') lang = 'zh'; } catch (e) { /* storage blocked: English */ }
-  const state = { liveFish: '1000', liveMeasure: 'ms', codeMeasure: 'code_lines', stageFish: '200', blGroup: 'frame' };
-  const f2 = d3.format('.2f'), fInt = d3.format(','), fPct = d3.format('.0%');
-  const stageName = (s) => (lang === 'zh' ? STAGE_ZH[s] || s : s);
-  const actName = (a) => (lang === 'zh' ? ACT_ZH[a] || a : a);
-  const at = (c) => code.find((r) => r.commit === c);
-  const lv = (who, fish, action) => live.find((r) => r.code === who && r.fish === fish && r.action === action);
-  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-
-  function figures() {
-    const o = at(OLD), n = at(NEW), fo = lv('Old', '1000', 'Plain frame'), fn = lv('New', '1000', 'Plain frame');
-    const no = lv('Old', '1000', 'Drag a nest'), nn = lv('New', '1000', 'Drag a nest');
-    const ratio = fPct(n.code_lines / o.code_lines);
-    set('lede-ratio', ratio); set('lede-ratio-zh', ratio);
-    set('lede-new', f2(fn.ms)); set('lede-new-zh', f2(fn.ms));
-    set('lede-old', f2(fo.ms)); set('lede-old-zh', f2(fo.ms));
-    set('t-code', fInt(n.code_lines)); set('t-code-old', fInt(o.code_lines));
-    set('t-code-pct', (lang === 'zh' ? '少 ' : '') + fPct(1 - n.code_lines / o.code_lines) + (lang === 'zh' ? '' : ' less'));
-    set('t-cc', fInt(n.complexity_sum)); set('t-cc-old', fInt(o.complexity_sum));
-    set('t-ccmax', n.complexity_max); set('t-ccmax-old', o.complexity_max);
-    set('t-speed', d3.format('.1f')(fo.ms / fn.ms) + '×');
-    set('t-f-old', f2(fo.ms)); set('t-f-new', f2(fn.ms));
-    set('t-nest', f2(nn.ms)); set('t-nest-old', f2(no.ms));
-    const ticks = code.filter((r) => r.old_tick_ms).map((r) => r.old_tick_ms).join(' / ');
-    set('old-ticks', ticks); set('old-ticks-zh', ticks);
+  try { if (localStorage.getItem('fb-lang') === 'zh') lang = 'zh'; } catch (e) { /* storage blocked */ }
+  const state = { sel: ids[ids.length - 1], cmp: 'prev', action: 'Plain frame', fish: '20', codeM: 'code_lines', hitch: 2 };
+  const f1 = d3.format('.1f'), f2 = d3.format('.2f'), fInt = d3.format(','), fPct = d3.format('.0%');
+  const L = (en, zh) => (lang === 'zh' ? zh : en);
+  const ver = (id) => V.find((v) => v.id === id);
+  const short = (id) => L(ver(id).short_en, ver(id).short_zh);
+  const full = (id) => L(ver(id).name_en, ver(id).name_zh);
+  const act = (a) => L(a, (ACTIONS.find((x) => x[0] === a) || [a, a])[1]);
+  const sp = (id, fish, a) => { const r = speed.find((q) => q.id === id && q.fish === fish && q.action === a); return r ? r.ms : NaN; };
+  const capped = (id, fish) => ver(id).cap30 === '1' && +fish > 30;
+  function cmpId() {
+    const i = ids.indexOf(state.sel);
+    if (state.cmp === 'first') return i === 0 ? null : ids[0];
+    if (state.cmp === 'last') return i === ids.length - 1 ? null : ids[ids.length - 1];
+    return i === 0 ? null : ids[i - 1];
+  }
+  const colorOf = (id) => (id === state.sel ? 'var(--new)' : id === cmpId() ? 'var(--cmp)' : 'var(--rest)');
+  function change(a, b, better) {          // b against a
+    if (!(a > 0) || !(b > 0)) return { text: '—', cls: '' };
+    const ch = b / a - 1, good = better === 'high' ? ch > 0.02 : ch < -0.02, bad = better === 'high' ? ch < -0.02 : ch > 0.02;
+    return { text: (ch > 0 ? '+' : '') + fPct(ch), cls: good ? 'good' : bad ? 'bad' : '' };
   }
 
   function tipper(box) {
@@ -357,230 +314,257 @@
     };
   }
 
-  function textWidth(svg, texts, cls) {
-    let w = 0;
-    for (const s of texts) {
-      const n = svg.append('text').attr('class', cls).text(s);
-      w = Math.max(w, n.node().getComputedTextLength());
-      n.remove();
-    }
-    return w;
+  function defs(svg) {
+    const d = svg.append('defs');
+    const p = d.append('pattern').attr('id', 'hatch').attr('patternUnits', 'userSpaceOnUse').attr('width', 6).attr('height', 6)
+      .attr('patternTransform', 'rotate(45)');
+    p.append('rect').attr('width', 3).attr('height', 6).attr('fill', 'white');
+    const m = d.append('mask').attr('id', 'hatch-mask').attr('maskContentUnits', 'userSpaceOnUse');
+    m.append('rect').attr('x', -1e4).attr('y', -1e4).attr('width', 2e4).attr('height', 2e4).attr('fill', 'url(#hatch)');
   }
 
-  // horizontal bars: rows of {label, bars: [{v, color, key}]}, tooltip per row
-  function hbars(box, rows, opts) {
+  // vertical bars, one per version; items: {id, v, hatch, lines}
+  function vbars(box, items, opts) {
     box.replaceChildren();
-    const W = Math.max(300, box.clientWidth);
-    const svg = d3.select(box).append('svg').attr('role', 'img').attr('aria-label', opts.aria);
-    const labelW = Math.ceil(textWidth(svg, rows.map((r) => r.label), 'label')) + 14;
-    const per = rows[0].bars.length;
-    const bar = per > 1 ? 11 : 15, gap = 2, band = per * bar + (per - 1) * gap + 14;
-    const H = rows.length * band + 26;
-    const vals = rows.flatMap((r) => r.bars.map((b) => b.v)).filter((v) => !isNaN(v));
-    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(1e-9, d3.max(vals))]).nice()
-      .range([labelW, W - 52]);
-    svg.attr('viewBox', `0 0 ${W} ${H}`);
-    const ticks = x.ticks(Math.max(2, Math.floor((W - labelW) / 90)));
-    svg.append('g').selectAll('line').data(ticks).join('line')
-      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', 0).attr('y2', H - 22)
-      .attr('stroke', 'var(--grid)');
-    svg.append('g').selectAll('text').data(ticks).join('text')
-      .attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => opts.tick(d));
-    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 22).attr('stroke', 'var(--muted)').attr('stroke-opacity', 0.5);
-    const tip = tipper(box);
-    rows.forEach((r, i) => {
-      const y0 = i * band + 6;
-      svg.append('text').attr('class', 'label').attr('x', 0).attr('y', y0 + (per * bar) / 2 + 4).text(r.label)
-        .style('fill', r.dim ? 'var(--muted)' : null);
-      r.bars.forEach((b, j) => {
-        if (isNaN(b.v)) return;
-        const yy = y0 + j * (bar + gap);
-        const xa = x(Math.min(0, b.v)), xb = x(Math.max(0, b.v));
-        svg.append('rect').attr('class', 'bar').attr('x', xa).attr('y', yy).attr('width', Math.max(1, xb - xa))
-          .attr('height', bar).attr('rx', 3).attr('fill', b.color);
-        svg.append('text').attr('class', 'val').attr('x', xb + 4).attr('y', yy + bar - 2).text(opts.val(b.v));
-      });
-      svg.append('rect').attr('x', 0).attr('y', y0 - 6).attr('width', W).attr('height', band).attr('fill', 'transparent')
-        .on('pointermove', (ev) => tip.show(r.label, r.tip, ev)).on('pointerleave', () => tip.hide());
-    });
-  }
-
-  const LIVE_ACTIONS = ['Plain frame', 'Drag a plain node', 'Drag a nest', 'Change a fish parm', 'Change a nest parm', 'Call Home', 'Create a node', 'Undo a move'];
-  function drawLive() {
-    const t = T[lang], fish = state.liveFish, m = state.liveMeasure;
-    const rows = LIVE_ACTIONS.map((a) => {
-      const o = lv('Old', fish, a), n = lv('New', fish, a);
-      const tip = [`${t.old}: ${f2(o.ms)} ${t.ms}`, `${t.rewrite}: ${f2(n.ms)} ${t.ms}`];
-      if (o.ms > 0 && n.ms > 0) tip.push(`${d3.format('.1f')(o.ms / n.ms)}${t.faster}`);
-      return { label: actName(a), tip, bars: [{ v: o[m], color: 'var(--old)' }, { v: n[m], color: 'var(--new)' }] };
-    });
-    hbars(document.getElementById('live-chart'), rows, {
-      aria: `Frame time after each action with ${fish} fish, old code against the rewrite`,
-      tick: (d) => d + ' ms', val: (v) => f2(v),
-    });
-  }
-
-  function drawCode() {
-    const t = T[lang], m = state.codeMeasure;
-    const rows = code.map((r) => {
-      const rewrite = r.era === 'Rewrite' && r.commit !== OLD;
-      return {
-        label: stageName(r.stage), dim: !rewrite,
-        tip: [r.commit, `${fInt(r.code_lines)} ${t.lines} · ${r.files} ${t.inFiles}`, `${fInt(r.functions)} ${t.funcs}`,
-              `${t.cc} ${fInt(r.complexity_sum)} · ${t.worst} ${r.complexity_max}`],
-        bars: [{ v: r[m], color: rewrite ? 'var(--new)' : 'var(--old)' }],
-      };
-    });
-    hbars(document.getElementById('code-chart'), rows, {
-      aria: `Code ${m} at each point of the three refactors`, tick: (d) => fInt(d), val: (v) => fInt(v),
-    });
-  }
-
-  function drawStages() {
-    const t = T[lang], fish = state.stageFish;
-    const box = document.getElementById('stage-chart');
-    box.replaceChildren();
-    const rows = stages.filter((r) => r.fish === fish);
-    const names = Array.from(new Set(stages.slice().sort((a, b) => a.order - b.order).map((r) => r.stage)));
-    const series = [['No food', 'var(--new)', t.noFood], ['100 food nodes', 'var(--food)', t.food]];
-    const W = Math.max(300, box.clientWidth), narrow = W < 620;
-    const m = { l: 54, r: 18, t: 14, b: narrow ? 96 : 40 };
-    const H = 300 + (narrow ? 40 : 0);
-    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-      .attr('aria-label', `Plain frame time at each stage of the rewrite with ${fish} fish, with and without food`);
-    const x = d3.scalePoint().domain(names).range([m.l, W - m.r]).padding(0.4);
-    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.frame_ms) || 1]).nice().range([H - m.b, m.t]);
+    const W = Math.max(320, box.clientWidth), narrow = W < 620;
+    const m = { l: 56, r: 10, t: 22, b: narrow ? 44 : 40 };
+    const H = 300;
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', opts.aria);
+    defs(svg);
+    const x = d3.scaleBand().domain(ids).range([m.l, W - m.r]).paddingInner(0.3).paddingOuter(0.15);
+    const vals = items.map((d) => d.v).filter((v) => !isNaN(v));
+    const y = d3.scaleLinear().domain([0, d3.max(vals) || 1]).nice().range([H - m.b, m.t]);
     const yt = y.ticks(5);
     svg.append('g').selectAll('line').data(yt).join('line')
       .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).attr('stroke', 'var(--grid)');
     svg.append('g').selectAll('text').data(yt).join('text')
-      .attr('x', m.l - 8).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => d + ' ms');
-    svg.append('g').selectAll('text').data(names).join('text')
-      .attr('transform', (d) => `translate(${x(d)},${H - m.b + 16}) rotate(${narrow ? -40 : 0})`)
-      .attr('text-anchor', narrow ? 'end' : 'middle').text((d) => stageName(d).split(':')[0]);
-    for (const [key, color] of series) {
-      const pts = names.map((s) => rows.find((r) => r.stage === s && r.scenario === key)).filter(Boolean);
-      svg.append('path').attr('class', 'ln').datum(pts)
-        .attr('d', d3.line().x((p) => x(p.stage)).y((p) => y(p.frame_ms)))
-        .attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2);
-      svg.append('g').selectAll('circle').data(pts).join('circle')
-        .attr('cx', (p) => x(p.stage)).attr('cy', (p) => y(p.frame_ms)).attr('r', 4.5)
-        .attr('fill', color).attr('stroke', 'var(--bg)').attr('stroke-width', 2);
+      .attr('x', m.l - 8).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => opts.tick(d));
+    const bw = Math.min(56, x.bandwidth());
+    const tip = tipper(box);
+    for (const d of items) {
+      const cx = x(d.id) + x.bandwidth() / 2;
+      svg.append('text').attr('class', 'vlabel' + (d.id === state.sel ? ' sel' : '')).attr('x', cx).attr('y', H - m.b + 16)
+        .attr('text-anchor', 'middle').text(short(d.id));
+      if (isNaN(d.v)) {
+        svg.append('text').attr('class', 'na').attr('x', cx).attr('y', H - m.b - 8).attr('text-anchor', 'middle')
+          .text(L('not measured', '没测'));
+      } else {
+        const g = svg.append('g');
+        const top = y(d.v), h = Math.max(1, y(0) - top);
+        g.append('path').attr('class', 'bar')
+          .attr('d', `M${cx - bw / 2},${y(0)}V${top + 4}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y(0)}Z`)
+          .attr('fill', colorOf(d.id)).attr('mask', d.hatch ? 'url(#hatch-mask)' : null);
+        if (d.hatch) g.append('path').attr('d', `M${cx - bw / 2},${y(0)}V${top + 4}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y(0)}`)
+          .attr('fill', 'none').attr('stroke', colorOf(d.id)).attr('stroke-width', 1.2);
+        svg.append('text').attr('class', 'val').attr('x', cx).attr('y', top - 6).attr('text-anchor', 'middle')
+          .style('font-weight', d.id === state.sel ? 600 : null).text(opts.val(d.v));
+      }
+      svg.append('rect').attr('x', x(d.id)).attr('y', m.t).attr('width', x.bandwidth()).attr('height', H - m.t - m.b + 22)
+        .attr('fill', 'transparent').style('cursor', 'pointer')
+        .on('pointermove', (ev) => tip.show(full(d.id), d.lines, ev)).on('pointerleave', () => tip.hide())
+        .on('click', () => select(d.id));
     }
-    const tip = tipper(box), step = names.length > 1 ? x(names[1]) - x(names[0]) : W;
-    names.forEach((s) => {
-      svg.append('rect').attr('x', x(s) - step / 2).attr('y', m.t).attr('width', step).attr('height', H - m.t - m.b)
-        .attr('fill', 'transparent')
-        .on('pointermove', (ev) => {
-          const lines = series.map(([key, , label]) => {
-            const r = rows.find((q) => q.stage === s && q.scenario === key);
-            return `${label}: ${r ? f2(r.frame_ms) + ' ms' : t.none}`;
-          });
-          const c = rows.find((q) => q.stage === s);
-          tip.show(`${stageName(s)} · ${fish} ${t.fish}`, c ? [c.commit].concat(lines) : lines, ev);
-        })
-        .on('pointerleave', () => tip.hide());
+  }
+
+  // horizontal paired bars: rows {label, a, b, lines}; a = compare (top), b = selected
+  function pairbars(box, rows, opts) {
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth);
+    const svg = d3.select(box).append('svg').attr('role', 'img').attr('aria-label', opts.aria);
+    let labelW = 0;
+    for (const r of rows) { const n = svg.append('text').attr('class', 'label').text(r.label); labelW = Math.max(labelW, n.node().getComputedTextLength()); n.remove(); }
+    labelW = Math.ceil(labelW) + 14;
+    const per = opts.two ? 2 : 1, bar = 12, gap = 2, band = per * bar + (per - 1) * gap + 14, H = rows.length * band + 26;
+    const vals = rows.flatMap((r) => [r.a, r.b]).filter((v) => !isNaN(v));
+    const x = d3.scaleLinear().domain([0, d3.max(vals) || 1]).nice().range([labelW, W - 54]);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    const ticks = x.ticks(Math.max(2, Math.floor((W - labelW) / 90)));
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', (d) => x(d)).attr('x2', (d) => x(d))
+      .attr('y1', 0).attr('y2', H - 22).attr('stroke', 'var(--grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => d + ' ms');
+    const tip = tipper(box);
+    rows.forEach((r, i) => {
+      const y0 = i * band + 6;
+      svg.append('text').attr('class', 'label').attr('x', 0).attr('y', y0 + (per * bar) / 2 + 4).text(r.label);
+      const bars = opts.two ? [[r.a, 'var(--cmp)'], [r.b, 'var(--new)']] : [[r.b, 'var(--new)']];
+      bars.forEach(([v, c], j) => {
+        if (isNaN(v)) return;
+        const yy = y0 + j * (bar + gap), w = Math.max(1, x(v) - x(0));
+        svg.append('path').attr('class', 'bar').attr('d', `M${x(0)},${yy}h${w - 4}q4,0 4,4v${bar - 8}q0,4 -4,4h${-(w - 4)}Z`).attr('fill', c);
+        svg.append('text').attr('class', 'val').attr('x', x(v) + 4).attr('y', yy + bar - 2).text(f2(v));
+      });
+      svg.append('rect').attr('x', 0).attr('y', y0 - 6).attr('width', W).attr('height', band).attr('fill', 'transparent')
+        .on('pointermove', (ev) => tip.show(r.label, r.lines, ev)).on('pointerleave', () => tip.hide());
     });
+  }
+
+  function legend(id, parts) {
+    const box = document.getElementById(id); box.replaceChildren();
+    for (const [cls, color, text] of parts) {
+      const s = document.createElement('span'); const i = document.createElement('i');
+      if (cls) i.className = cls; else i.style.background = color;
+      s.appendChild(i); s.appendChild(document.createTextNode(text)); box.appendChild(s);
+    }
+  }
+  function selLegend(withHatch) {
+    const c = cmpId(), parts = [[null, 'var(--new)', full(state.sel)]];
+    if (c) parts.push([null, 'var(--cmp)', full(c)]);
+    parts.push([null, 'var(--rest)', L('Other versions', '其他版本')]);
+    if (withHatch) parts.push(['hatch-key', '', L('Steps at most 30 fish per frame', '每帧最多只走 30 条鱼')]);
+    return parts;
+  }
+
+  function drawTimeline() {
+    const box = document.getElementById('timeline'); box.replaceChildren();
+    const c = cmpId();
+    V.forEach((v, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'ver' + (/^Refactor \d/.test(v.step_en) ? ' refactor' : '') + (v.id === state.sel ? ' is-sel' : '') + (v.id === c ? ' is-cmp' : '');
+      b.setAttribute('aria-pressed', v.id === state.sel ? 'true' : 'false');
+      const badge = (v.step_en.match(/^Refactor (\d)/) || [])[1];
+      b.innerHTML = '<span class="badge"></span><span class="dot"></span><span class="vname"></span><span class="vsub"></span>';
+      b.querySelector('.badge').textContent = badge ? L('Refactor ', '重构 ') + badge : '';
+      b.querySelector('.vname').textContent = short(v.id);
+      b.querySelector('.vsub').textContent = v.commit;
+      b.addEventListener('click', () => select(v.id));
+      box.appendChild(b);
+    });
+    document.getElementById('sel-name').textContent = full(state.sel);
+    document.getElementById('sel-step').textContent = L(ver(state.sel).step_en, ver(state.sel).step_zh)
+      + (c ? L(' · compared with ', ' · 对比 ') + full(c) : '');
+  }
+
+  function tile(label, now, was, unit, better, fmt) {
+    const ch = change(was, now, better);
+    return `<div class="node"><div class="tile-label">${label}</div><div class="tile-big">${fmt(now)}${unit}</div>`
+      + `<div class="tile-was">${was > 0 ? L('vs ', '对比 ') + fmt(was) + unit + ' · <span class="' + ch.cls + '">' + ch.text + '</span>' : L('nothing to compare', '没有对比版本')}</div></div>`;
+  }
+  function drawTiles() {
+    const s = state.sel, c = cmpId(), cs = code[s], cc = c ? code[c] : {};
+    const box = document.getElementById('tiles');
+    box.innerHTML = [
+      tile(L('Plain frame, 20 fish', '平常一帧，20 条鱼'), sp(s, '20', 'Plain frame'), c ? sp(c, '20', 'Plain frame') : NaN, ' ms', 'low', f2),
+      tile(L('Drag a nest, 20 fish', '拖窝，20 条鱼'), sp(s, '20', 'Drag a nest'), c ? sp(c, '20', 'Drag a nest') : NaN, ' ms', 'low', f2),
+      tile(L('Lines of code', '代码行'), +cs.code_lines, +cc.code_lines, '', 'low', fInt),
+      tile(L('Total complexity', '复杂度总和'), +cs.complexity_sum, +cc.complexity_sum, '', 'low', fInt),
+      tile(L('Worst function', '最复杂的函数'), +cs.complexity_max, +cc.complexity_max, '', 'low', fInt),
+    ].join('');
+    const p0 = sp(ids[0], '20', 'Plain frame'), ps = sp(s, '20', 'Plain frame');
+    const lede = document.getElementById('lede');
+    lede.innerHTML = s === ids[0]
+      ? L(`The original code: a plain frame with 20 fish takes <b>${f2(ps)}</b> ms, in <b>${fInt(cs.code_lines)}</b> lines of code.`,
+          `原始代码：20 条鱼时平常一帧 <b>${f2(ps)}</b> ms，代码 <b>${fInt(cs.code_lines)}</b> 行。`)
+      : L(`${full(s)}: a plain frame with 20 fish takes <b>${f2(ps)}</b> ms, <b>${f1(p0 / ps)}×</b> as fast as the original code (<b>${f2(p0)}</b> ms), in <b>${fInt(cs.code_lines)}</b> lines of code.`,
+          `${full(s)}：20 条鱼时平常一帧 <b>${f2(ps)}</b> ms，是原始代码（<b>${f2(p0)}</b> ms）的 <b>${f1(p0 / ps)}</b> 倍速，代码 <b>${fInt(cs.code_lines)}</b> 行。`);
+  }
+
+  function drawSpeed() {
+    const fish = state.fish, a = state.action;
+    const anyHatch = ids.some((id) => capped(id, fish));
+    legend('legend-speed', selLegend(anyHatch));
+    vbars(document.getElementById('speed-chart'), ids.map((id) => {
+      const v = sp(id, fish, a), lines = [`${act(a)} · ${fish} ${L('fish', '条鱼')}: ${f2(v)} ms`];
+      const c = cmpId();
+      if (c && id === state.sel) { const ch = change(sp(c, fish, a), v, 'low'); lines.push(L('vs ', '对比 ') + short(c) + ': ' + ch.text); }
+      if (capped(id, fish)) lines.push(L('steps at most 30 fish per frame', '每帧最多只走 30 条鱼'));
+      lines.push(ver(id).commit);
+      return { id, v, hatch: capped(id, fish), lines };
+    }), { aria: `${a} with ${fish} fish, every version`, tick: (d) => d + ' ms', val: f2 });
+  }
+
+  function drawPair() {
+    const s = state.sel, c = cmpId(), fish = state.fish;
+    document.getElementById('pair-title').textContent = c
+      ? L(`${short(s)} against ${short(c)}, every action`, `${short(s)} 对 ${short(c)}：每个操作`)
+      : L(`${short(s)}, every action`, `${short(s)}：每个操作`);
+    const parts = [[null, 'var(--new)', full(s)]];
+    if (c) parts.unshift([null, 'var(--cmp)', full(c)]);
+    legend('legend-pair', parts);
+    pairbars(document.getElementById('pair-chart'), ACTIONS.map(([a]) => {
+      const va = c ? sp(c, fish, a) : NaN, vb = sp(s, fish, a);
+      const lines = [];
+      if (c) lines.push(`${short(c)}: ${f2(va)} ms`);
+      lines.push(`${short(s)}: ${f2(vb)} ms`);
+      if (c) lines.push(L('change: ', '变化：') + change(va, vb, 'low').text);
+      return { label: act(a), a: va, b: vb, lines };
+    }), { two: !!c, aria: 'Every action, selected version against the compared one' });
+  }
+
+  function drawCode() {
+    const m = state.codeM;
+    vbars(document.getElementById('code-chart'), ids.map((id) => ({
+      id, v: +code[id][m],
+      lines: [`${L(CODE_M[m][0], CODE_M[m][1])}: ${fInt(code[id][m])}`, `${code[id].files} ${L('files', '个文件')} · ${fInt(code[id].functions)} ${L('functions', '个函数')}`, ver(id).commit],
+    })), { aria: `${m} of every version`, tick: fInt, val: fInt });
+  }
+
+  function drawHitch() {
+    const seg = document.getElementById('hitch-measure');
+    seg.replaceChildren();
+    for (const o of HITCH_ORDERS) {
+      const r = hitches.find((q) => +q.order === o); if (!r) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o;
+      b.textContent = L(r.metric_en, r.metric_zh).replace(/[（(].*$/, '').replace(/^… /, '').trim();
+      b.setAttribute('aria-pressed', o === state.hitch ? 'true' : 'false');
+      b.addEventListener('click', () => { state.hitch = o; drawHitch(); });
+      seg.appendChild(b);
+    }
+    const r = hitches.find((q) => +q.order === state.hitch);
+    vbars(document.getElementById('hitch-chart'), ids.map((id) => {
+      const v = r[id] === undefined || r[id] === '' ? NaN : +r[id];
+      return { id, v, lines: isNaN(v) ? [L('This bench only runs on the rewritten code', '这份 bench 只能在重写后的代码上跑')] : [`${L(r.metric_en, r.metric_zh)}: ${v} ms`, ver(id).commit] };
+    }), { aria: r.metric_en, tick: (d) => d + ' ms', val: f1 });
   }
 
   function drawTable() {
-    const tb = document.getElementById('code-table');
-    tb.replaceChildren();
-    for (const r of code) {
-      const tr = document.createElement('tr');
-      tr.className = r.era === 'Rewrite' && r.commit !== OLD ? 'rewrite' : 'before';
-      const cells = [stageName(r.stage), r.commit, r.files, fInt(r.code_lines), fInt(r.functions), fInt(r.complexity_sum), r.complexity_max, r.funcs_cc_ge10];
-      for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); }
-      tb.appendChild(tr);
+    const t = document.getElementById('all-table'), c = cmpId();
+    const cls = (id) => (id === state.sel ? ' class="sel"' : id === c ? ' class="cmp"' : '');
+    let h = '<thead><tr><th>' + L('Measure', '指标') + '</th>' + ids.map((id) => `<th${cls(id)}>${short(id)}</th>`).join('') + '</tr></thead><tbody>';
+    const row = (label, f) => { h += '<tr><td>' + label + '</td>' + ids.map((id) => `<td${cls(id)}>${f(id)}</td>`).join('') + '</tr>'; };
+    for (const fish of ['20', '200', '1000']) for (const [a] of ACTIONS) {
+      row(`${act(a)} · ${fish} ${L('fish', '条鱼')}`, (id) => { const v = sp(id, fish, a); return isNaN(v) ? '—' : f2(v) + (capped(id, fish) ? '*' : ''); });
+    }
+    for (const r of hitches) row(L(r.metric_en, r.metric_zh), (id) => (r[id] ? r[id] : '—'));
+    for (const m of Object.keys(CODE_M)) row(L(CODE_M[m][0], CODE_M[m][1]), (id) => fInt(code[id][m]));
+    row(L('Commit', '提交'), (id) => ver(id).commit);
+    h += '</tbody>';
+    t.innerHTML = h;
+    t.insertAdjacentHTML('afterend', '');
+  }
+
+  function buildActionSeg() {
+    const g = document.getElementById('speed-action'); g.replaceChildren();
+    for (const [a] of ACTIONS) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = a; b.textContent = act(a);
+      b.setAttribute('aria-pressed', a === state.action ? 'true' : 'false');
+      b.addEventListener('click', () => { state.action = a; buildActionSeg(); drawSpeed(); });
+      g.appendChild(b);
     }
   }
 
-  const baselines = DATA.baselines;
-  const BL_GROUPS = { frame: [1, 2, 3, 8, 11, 12, 13], big: [5, 6, 7, 9, 10] };
-  const BL_COLS = [['b1', 'var(--g1)'], ['b2', 'var(--g2)'], ['b3', 'var(--g3)'], ['b4', 'var(--g4)']];
-  function drawBlChart() {
-    const run = baselines[0].run;
-    const rows = BL_GROUPS[state.blGroup].map((o) => baselines.find((r) => r.run === run && +r.order === o)).filter(Boolean)
-      .map((r) => {
-        const label = (lang === 'zh' ? r.metric_zh : r.metric_en).replace(/[（(].*$/, '').trim();
-        const ch = +r.b4 / +r.b1 - 1;
-        return {
-          label,
-          tip: BL_COLS.map(([c]) => (lang === 'zh' ? '基线 ' : 'Baseline ') + c.slice(1) + ': ' + r[c] + ' ms')
-            .concat([(lang === 'zh' ? '4 比 1：' : '4 vs 1: ') + (ch > 0 ? '+' : '') + fPct(ch)]),
-          bars: BL_COLS.map(([c, color]) => ({ v: +r[c], color })),
-        };
-      });
-    hbars(document.getElementById('bl-chart'), rows, {
-      aria: 'Frame time of four baselines side by side', tick: (d) => d + ' ms', val: (v) => d3.format('.1f')(v),
-    });
-  }
-  function drawBaselines() {
-    const box = document.getElementById('baseline-tables');
-    box.replaceChildren();
-    const runs = Array.from(new Set(baselines.map((r) => r.run)));
-    for (const run of runs) {
-      const rs = baselines.filter((r) => r.run === run).sort((a, b) => +a.order - +b.order);
-      const cols = ['b1', 'b2', 'b3', 'b4'].filter((c) => rs.some((r) => r[c] !== ''));
-      const h = document.createElement('div'); h.className = 'muted bl-run';
-      const runName = run;
-      const ca = cols.length === 4 ? cols[0] : cols[cols.length - 2], cb = cols[cols.length - 1];
-      h.textContent = (lang === 'zh' ? runName + ' 测量：基线 ' : 'Run of ' + runName + ': baselines ') + cols.map((c) => c.slice(1)).join(lang === 'zh' ? ' / ' : ', ');
-      box.appendChild(h);
-      const wrap = document.createElement('div'); wrap.className = 'tablewrap';
-      const tbl = document.createElement('table'); tbl.className = 'bl';
-      const hr = document.createElement('tr');
-      const heads = [lang === 'zh' ? '指标' : 'Measure'].concat(cols.map((c) => (lang === 'zh' ? '基线 ' : 'Baseline ') + c.slice(1)), [(lang === 'zh' ? '变化（' + cb.slice(1) + ' 比 ' + ca.slice(1) + '）' : 'Change (' + cb.slice(1) + ' vs ' + ca.slice(1) + ')')]);
-      for (const s of heads) { const th = document.createElement('th'); th.textContent = s; hr.appendChild(th); }
-      const thead = document.createElement('thead'); thead.appendChild(hr); tbl.appendChild(thead);
-      const tb = document.createElement('tbody');
-      for (const r of rs) {
-        const tr = document.createElement('tr'); tr.className = 'rewrite';
-        const td0 = document.createElement('td'); td0.textContent = lang === 'zh' ? r.metric_zh : r.metric_en; tr.appendChild(td0);
-        for (const c of cols) { const td = document.createElement('td'); td.textContent = r[c]; tr.appendChild(td); }
-        const a = +r[ca], b = +r[cb], ch = b / a - 1;
-        const td = document.createElement('td');
-        td.textContent = (ch > 0 ? '+' : '') + d3.format('.0%')(ch);
-        const better = r.better === 'high' ? ch > 0.02 : ch < -0.02, worse = r.better === 'high' ? ch < -0.02 : ch > 0.02;
-        td.className = better ? 'good' : worse ? 'bad' : '';
-        tr.appendChild(td); tb.appendChild(tr);
-      }
-      tbl.appendChild(tb); wrap.appendChild(tbl); box.appendChild(wrap);
-    }
-  }
-
-  function drawAll() { figures(); drawLive(); drawCode(); drawStages(); drawBlChart(); drawBaselines(); drawTable(); }
+  function drawAll() { drawTimeline(); drawTiles(); buildActionSeg(); drawSpeed(); drawPair(); drawCode(); drawHitch(); drawTable(); }
+  function select(id) { state.sel = id; drawAll(); }
 
   function seg(id, key, redraw) {
-    const g = document.getElementById(id);
-    const bs = g.querySelectorAll('button');
+    const g = document.getElementById(id), bs = g.querySelectorAll('button');
     bs.forEach((b) => b.addEventListener('click', () => {
       bs.forEach((o) => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
-      state[key] = b.dataset.v;
-      redraw();
+      state[key] = b.dataset.v; redraw();
     }));
   }
-  seg('live-fish', 'liveFish', drawLive);
-  seg('live-measure', 'liveMeasure', drawLive);
-  seg('code-measure', 'codeMeasure', drawCode);
-  seg('stage-fish', 'stageFish', drawStages);
-  seg('bl-group', 'blGroup', drawBlChart);
+  seg('cmp-mode', 'cmp', drawAll);
+  seg('speed-fish', 'fish', () => { drawSpeed(); drawPair(); });
+  seg('code-measure', 'codeM', drawCode);
 
   function setLang(l) {
     lang = l;
-    document.documentElement.lang = l === 'zh' ? 'zh' : 'en';
+    document.documentElement.lang = l;
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false'));
-    try { localStorage.setItem('fb-lang', l); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem('fb-lang', l); } catch (e) { /* ignore */ }
     drawAll();
   }
   document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
-
-  let lastW = 0;
-  new ResizeObserver(() => {
-    const w = document.querySelector('.wrap').clientWidth;
-    if (Math.abs(w - lastW) > 4) { lastW = w; drawLive(); drawCode(); drawStages(); }
-  }).observe(document.querySelector('.wrap'));
-
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
   setLang(lang);
 })();
 </script>

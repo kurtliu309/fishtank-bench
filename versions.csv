@@ -1,0 +1,8 @@
+id,commit,tag,short_en,short_zh,name_en,name_zh,step_en,step_zh,cap30
+v0,e1d09eb,,Original,原始,Original code,原始代码,Before any refactor,还没重构,1
+v1,88d6f48,,Refactor 1,重构 1,After refactor 1,第一次重构后,"Refactor 1: one writer, one fish state, explicit API",第一次重构：唯一写入口、唯一鱼状态、明确的 API,1
+v2,8871d5c,,Refactor 2,重构 2,After refactor 2,第二次重构后,"Refactor 2: layered engine, events instead of full scans",第二次重构：分层引擎，用事件代替全量扫描,0
+v3,ba0f097,baseline-1-final,Rewrite,重写,Refactor 3: the rewrite (baseline 1),第三次重构：重写（基线 1）,"Refactor 3: rewritten from a Houdini Digital Asset up",第三次重构：从 Houdini 数字资产开始整个重写,0
+v4,c2629d2,baseline-2-deep1,Baseline 2,基线 2,Baseline 2: deep review,基线 2：深度 review,12 bugs fixed after a deep review,深度 review 后修了 12 个 bug,0
+v5,fd3ce66,baseline-3-loop2,Baseline 3,基线 3,Baseline 3: two perf loops,基线 3：两轮性能循环,"Two performance loops: first frame, nest edits",两轮性能循环：第一帧、改窝参数,0
+v6,c204229,baseline-4-overhaul1,Overhaul,大修,Refactor 4: the overhaul (baseline 4),第四次重构：大修（基线 4）,"Refactor 4: sharks, flocking, hunger, and an overhaul",第四次重构：鲨鱼、鱼群、饱饿，加一轮大修,0
